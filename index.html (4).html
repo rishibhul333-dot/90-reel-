@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Highlight Cover Prompts — The Tsundere Code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#08080d;--card:#15151f;--card2:#1a1a28;--border:#252535;--accent:#e84393;--accent2:#6c5ce7;--accent3:#00cec9;--accent4:#fdcb6e;--accent5:#ff6b6b;--accent7:#00b894;--text:#eeeae2;--muted:#666680}
+        html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--accent) var(--border)}
+        body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);font-size:14px;line-height:1.6}
+        .container{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+        .section-hdr{text-align:center;padding:30px 0 16px}
+        .section-hdr h1{font-family:'DM Serif Display',serif;font-size:clamp(1.4rem,3.5vw,2rem);margin-bottom:4px}
+        .section-hdr p{color:var(--muted);font-size:0.78rem;max-width:560px;margin:0 auto}
+        .wk{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:var(--accent);letter-spacing:4px;text-transform:uppercase;margin:28px 0 10px}
+        .cbtn{padding:5px 14px;font-size:0.68rem;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s}
+        .cbtn:hover{background:var(--accent2)}
+        .cbtn.big{padding:12px 24px;font-size:0.85rem;border-radius:10px}
+        .cbtn.gold{background:var(--accent4);color:#000}
+        .cbtn.green{background:var(--accent7);color:#000}
+        .cbtn.purple{background:var(--accent2)}
+        .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;justify-content:center}
+        .note{padding:12px 16px;background:rgba(232,67,147,0.05);border:1px solid rgba(232,67,147,0.12);border-radius:10px;font-size:0.78rem;line-height:1.6;margin:12px 0}
+        .note strong{color:var(--accent)}
+        .note-green{padding:12px 16px;background:rgba(0,184,148,0.05);border:1px solid rgba(0,184,148,0.12);border-radius:10px;font-size:0.78rem;line-height:1.6;margin:12px 0}
+        .note-green strong{color:var(--accent7)}
+        .note-yellow{padding:12px 16px;background:rgba(253,203,110,0.05);border:1px solid rgba(253,203,110,0.12);border-radius:10px;font-size:0.78rem;line-height:1.6;margin:12px 0}
+        .note-yellow strong{color:var(--accent4)}
+
+        .prompt-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px;transition:border-color 0.3s}
+        .prompt-card:hover{border-color:rgba(232,67,147,0.3)}
+        .prompt-card .pc-top{padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);cursor:pointer}
+        .prompt-card .pc-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;border:2px solid var(--border)}
+        .prompt-card .pc-info{flex:1}
+        .prompt-card .pc-info .pci-name{font-size:0.88rem;font-weight:700}
+        .prompt-card .pc-info .pci-desc{font-size:0.62rem;color:var(--muted);line-height:1.4}
+        .prompt-card .pc-info .pci-stories{font-size:0.58rem;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-top:2px}
+        .prompt-card .pc-actions{display:flex;gap:6px;flex-shrink:0}
+        .prompt-card .pc-body{display:none;padding:16px}
+        .prompt-card.open .pc-body{display:block}
+        .prompt-card .pc-arrow{color:var(--muted);font-size:0.7rem;transition:transform 0.2s}
+        .prompt-card.open .pc-arrow{transform:rotate(180deg)}
+        .prompt-card .pb-prompt{font-family:'JetBrains Mono',monospace;font-size:0.72rem;line-height:1.9;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px;white-space:pre-wrap;max-height:500px;overflow-y:auto}
+        .prompt-card .pb-stories{margin-top:12px}
+        .prompt-card .pb-stories .pbs-title{font-size:0.58rem;font-family:'JetBrains Mono',monospace;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+        .prompt-card .pb-stories .pbs-item{font-size:0.72rem;color:var(--text);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+        .prompt-card .pb-stories .pbs-item:last-child{border-bottom:none}
+        .prompt-card .pb-foot{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+
+        .master-card{background:var(--card);border:2px solid var(--accent);border-radius:14px;overflow:hidden;margin-bottom:14px}
+        .master-card .mc-top{padding:16px;background:rgba(232,67,147,0.05);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+        .master-card .mc-icon{font-size:1.5rem}
+        .master-card .mc-info{flex:1}
+        .master-card .mc-info .mci-name{font-size:0.95rem;font-weight:700}
+        .master-card .mc-info .mci-desc{font-size:0.68rem;color:var(--muted)}
+        .master-card .mc-body{padding:16px}
+        .master-card .mc-prompt{font-family:'JetBrains Mono',monospace;font-size:0.72rem;line-height:1.9;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px;white-space:pre-wrap;max-height:600px;overflow-y:auto}
+        .master-card .mc-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end}
+
+        .preview-row{display:flex;gap:10px;overflow-x:auto;padding:10px 0;scrollbar-width:none;margin:12px 0;-webkit-overflow-scrolling:touch}
+        .preview-row::-webkit-scrollbar{display:none}
+        .preview-dot{width:56px;height:56px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:2px solid var(--border)}
+        .preview-dot span{font-size:0.42rem;position:absolute;bottom:-14px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+        .preview-dot{position:relative}
+
+        .order-list{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0}
+        .order-list ol{padding-left:20px}
+        .order-list ol li{font-size:0.78rem;padding:4px 0;color:var(--text)}
+        .order-list ol li span{color:var(--muted);font-size:0.68rem}
+
+        .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent7);color:#fff;padding:8px 18px;border-radius:8px;font-size:0.72rem;font-weight:600;z-index:200;transition:transform 0.3s;pointer-events:none}
+        .toast.show{transform:translateX(-50%) translateY(0)}
+        .footer{text-align:center;padding:24px 16px;border-top:1px solid var(--border);margin-top:30px}
+        .footer p{color:var(--muted);font-size:0.72rem}
+        @media(max-width:768px){.container{padding:10px 10px 60px}.prompt-card .pc-top{flex-wrap:wrap}.prompt-card .pc-actions{width:100%;justify-content:flex-end}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="section-hdr">
+        <h1>Highlight Cover Prompts</h1>
+        <p>Copy any prompt. Paste into ChatGPT. Get the cover image. Upload to Instagram. Done.</p>
+    </div>
+
+    <div class="note"><strong>How to use:</strong> Click "Copy Prompt" on any highlight. Paste into ChatGPT. It generates the cover image. Right-click save. Upload to Instagram as highlight cover. Each prompt is standalone. No need for any other tool.</div>
+
+    <div class="note-yellow"><strong>Design rule:</strong> All covers use the same dark background with a colored glow behind one minimalist icon. No text. Only icons. This keeps them consistent and recognizable at small sizes.</div>
+
+    <!-- PREVIEW -->
+    <div class="wk">How They Look Together</div>
+    <div class="preview-row">
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent)">📡</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent2)">⚔️</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent3)">🧱</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent4)">🔑</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent)">📖</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent7)">⭐</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent5)">❓</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent)">💌</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent2)">🔥</div>
+        <div class="preview-dot" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:var(--accent4)">📱</div>
+    </div>
+
+    <!-- MASTER PROMPT -->
+    <div class="wk">Master Prompt (Generate All 10 At Once)</div>
+    <div class="master-card">
+        <div class="mc-top">
+            <span class="mc-icon">🎨</span>
+            <div class="mc-info">
+                <div class="mci-name">Master Cover Prompt — All 10 Highlights</div>
+                <div class="mci-desc">One prompt. Paste into ChatGPT. Generates all 10 covers in order.</div>
+            </div>
+        </div>
+        <div class="mc-body">
+            <div class="mc-prompt" id="masterPrompt"></div>
+        </div>
+        <div class="mc-foot">
+            <button class="cbtn big" onclick="copyPrompt('master')">Copy Master Prompt</button>
+        </div>
+    </div>
+
+    <!-- INDIVIDUAL PROMPTS -->
+    <div class="wk">Individual Prompts (Copy One at a Time)</div>
+
+    <div id="promptsArea"></div>
+
+    <!-- ORDER -->
+    <div class="wk">Highlight Order (Left to Right)</div>
+    <div class="order-list">
+        <ol>
+            <li><strong>📡 Signals</strong> <span>— Broadest appeal. Hooks new followers.</span></li>
+            <li><strong>⚔️ Tests</strong> <span>— Deep engagement. Keeps them watching.</span></li>
+            <li><strong>🧱 Walls</strong> <span>— Emotional connection. Builds trust.</span></li>
+            <li><strong>🔑 Decoder</strong> <span>— Actionable value. Proves expertise.</span></li>
+            <li><strong>📖 Free Guide</strong> <span>— THE MONEY HIGHLIGHT. Every story has a link.</span></li>
+            <li><strong>⭐ Results</strong> <span>— Social proof. Shows it works.</span></li>
+            <li><strong>❓ FAQ</strong> <span>— Answers objections. Removes hesitation.</span></li>
+            <li><strong>💌 Love Language</strong> <span>— Deep emotional content. Saves and shares.</span></li>
+            <li><strong>🔥 Jealousy</strong> <span>— High engagement topic. Drives comments.</span></li>
+            <li><strong>📱 Texting</strong> <span>— Universally needed. Highest save rate.</span></li>
+        </ol>
+    </div>
+
+    <div class="note-green"><strong>The funnel:</strong> Signals (broad) → Tests (deeper) → Walls (emotional) → Decoder (trust) → Free Guide (CTA) → Results (proof) → FAQ (objections) → Love Language (connection) → Jealousy (engagement) → Texting (utility). Each highlight moves them closer to downloading the guide.</div>
+
+    <div class="btn-row">
+        <button class="cbtn big" onclick="copyPrompt('master')">Copy Master Prompt</button>
+        <button class="cbtn big gold" onclick="copyAllIndividual()">Copy All 10 Individual Prompts</button>
+    </div>
+</div>
+
+<div class="footer"><p>Highlight Cover Prompts — The Tsundere Code · 10 Covers · Dark Minimal · Copy-Paste Ready</p></div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+var highlights=[
+{
+    id:"signals",emoji:"📡",name:"Signals",desc:"Body language, eye contact, mirroring, signs she likes you",
+    color:"var(--accent)",hex:"#e84393",accentName:"soft pink",
+    icon:"signal/wave icon (like wifi waves or radio signal emanating outward)",
+    stories:[
+        "The 3-second rule (story views)",
+        "Body language signs she likes you",
+        "The hoodie she'll never return",
+        "She watches every story but never replies",
+        "The nickname decoder",
+        "She remembers everything you say",
+        "The jealousy flare",
+        "Food is her love language",
+        "Poll: Has she done this? Yes/No",
+        "Question: What signal did you miss?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of soft pink (#e84393) at 12% opacity behind the center
+- The glow should be felt more than seen. Just enough to create depth.
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: Signal/wave icon (like wifi waves or radio signal emanating outward from a center point, 3-4 concentric arcs)
+- Color: White (#ffffff) with a very faint soft pink (#e84393) outer glow
+- Style: Clean line art. Not filled. Not 3D. Not cartoonish. Thin elegant lines.
+- Size: Large enough to be recognizable when cropped to a 40px circle
+- Position: Dead center of the image
+
+OPTIONAL BACKGROUND DETAILS:
+- Very faint geometric dots scattered at 3% opacity
+- Or barely visible concentric circles fading outward at 2% opacity
+- These should be almost invisible. Subtle texture only.
+
+NO TEXT. NO LETTERS. NO WORDS. Only the icon on the dark background.
+
+The overall feel: Dark. Mysterious. Minimal. Professional. Clean.
+This must look good as a tiny circle in an Instagram highlight row.
+Simple is better than complex. One icon. One glow. Done.
+
+Output ONLY the image. No explanations.`
+},
+{
+    id:"tests",emoji:"⚔️",name:"Tests",desc:"Push-pull, hot-cold, silence tests, jealousy tests, fighting",
+    color:"var(--accent2)",hex:"#6c5ce7",accentName:"purple",
+    icon:"crossed swords icon or a chess knight piece",
+    stories:[
+        "She picks a fight over nothing",
+        "The 3-day silence test",
+        "She mentions another guy",
+        "The push-pull decoded",
+        "She goes cold after a warm moment",
+        "The argument test",
+        "She blocks then unblocks you",
+        "The texting trap",
+        "Poll: Has she tested you? 🤍/💔",
+        "Question: What test confused you most?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of purple (#6c5ce7) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: Crossed swords icon (two elegant swords crossed in an X shape) OR a chess knight piece
+- Color: White (#ffffff) with a very faint purple (#6c5ce7) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"walls",emoji:"🧱",name:"Walls",desc:"Fear, vulnerability, trust issues, past trauma, guarded behavior",
+    color:"var(--accent3)",hex:"#00cec9",accentName:"teal",
+    icon:"shield icon or a brick wall pattern",
+    stories:[
+        "The wall isn't about you",
+        "She's afraid of feeling safe",
+        "What 'I'm fine' really means",
+        "She was vulnerable before. It destroyed her.",
+        "The moment she decides to trust you",
+        "Guarded vs toxic: know the difference",
+        "Her playlist is her diary",
+        "The apology without words",
+        "Emoji slider: How guarded are you? 🧱",
+        "Question: What broke your trust?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of teal (#00cec9) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A shield icon (simple elegant shield outline) OR a brick wall pattern (minimalist grid of rectangles suggesting a wall)
+- Color: White (#ffffff) with a very faint teal (#00cec9) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"decoder",emoji:"🔑",name:"Decoder",desc:"What to do, how to handle her, exact playbook, solutions",
+    color:"var(--accent4)",hex:"#fdcb6e",accentName:"gold",
+    icon:"key icon (classic skeleton key or modern key silhouette)",
+    stories:[
+        "What to do when she goes cold",
+        "The cheat sheet for dating a guarded woman",
+        "The one sentence that fixes everything",
+        "The 5-minute rule",
+        "Texting rules for guarded women",
+        "What NOT to do when she's testing you",
+        "How to make her feel safe",
+        "Your calm is the answer",
+        "Poll: Did this help? ✅/❌",
+        "Question: What advice do you need?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of gold (#fdcb6e) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A key icon (classic skeleton key or modern key silhouette — the kind that unlocks something)
+- Color: White (#ffffff) with a very faint gold (#fdcb6e) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"guide",emoji:"📖",name:"Free Guide",desc:"The decoder guide. Every CTA story with link sticker goes here.",
+    color:"var(--accent)",hex:"#e84393",accentName:"soft pink",
+    icon:"open book icon or document/paper icon",
+    stories:[
+        "I made a free decoder guide",
+        "What's inside the guide (preview)",
+        "How to get it (Comment DECODE)",
+        "Screenshot of guide page 1",
+        "Link is below + link sticker",
+        "Testimonial: This changed everything",
+        "300+ men already downloaded it",
+        "Question: What topic should I add?",
+        "Countdown: Free for limited time",
+        "Link sticker to Gumroad (EVERY story here)"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of soft pink (#e84393) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: An open book icon (two pages spread open) OR a document/paper icon with a folded corner
+- Color: White (#ffffff) with a very faint soft pink (#e84393) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"results",emoji:"⭐",name:"Results",desc:"Screenshots, testimonials, DMs, success stories, milestones",
+    color:"var(--accent7)",hex:"#00b894",accentName:"green",
+    icon:"star icon (5-pointed star or sparkle/shine icon)",
+    stories:[
+        "DM screenshot: I finally understand her",
+        "DM screenshot: This saved my relationship",
+        "Comment screenshot: Best content ever",
+        "She came back after I learned the code",
+        "Number of guide downloads milestone",
+        "Repost of someone sharing your content",
+        "Another man decoded her today",
+        "Question: Has this content helped you?",
+        "Poll: Did you understand her better? 🤍/💔",
+        "This is why I make this content"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of green (#00b894) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A 5-pointed star icon OR a sparkle/shine icon (4-pointed star with small rays)
+- Color: White (#ffffff) with a very faint green (#00b894) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"faq",emoji:"❓",name:"FAQ",desc:"Common questions answered. Objections removed.",
+    color:"var(--accent2)",hex:"#6c5ce7",accentName:"purple",
+    icon:"question mark icon (bold clean question mark)",
+    stories:[
+        "Is she toxic or guarded?",
+        "Should I wait for her or move on?",
+        "How long does the testing phase last?",
+        "What if she never opens up?",
+        "Can a guarded woman change?",
+        "Is the guide really free?",
+        "How do I get the guide?",
+        "Question sticker: Ask me anything",
+        "Answer the best questions as stories",
+        "Link sticker to guide on relevant answers"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of purple (#6c5ce7) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A bold clean question mark (?) — elegant, not cartoonish
+- Color: White (#ffffff) with a very faint purple (#6c5ce7) outer glow
+- Style: Clean line art or thin elegant typography-style. Not filled. Not 3D.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the question mark on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"love",emoji:"💌",name:"Love Language",desc:"How she shows love without words. Deep emotional content.",
+    color:"var(--accent)",hex:"#e84393",accentName:"soft pink",
+    icon:"heart icon (simple outline heart, not filled, elegant)",
+    stories:[
+        "Cooking for you is her love language",
+        "The hoodie is a security blanket",
+        "She added your song to her playlist",
+        "She defends you when you're not around",
+        "The late night text decoded",
+        "She tells her friends everything about you",
+        "She includes you in future plans",
+        "The nickname nobody else uses",
+        "Poll: What's her love language? 🍳🎵🧥💬",
+        "Question: How does she show love?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of soft pink (#e84393) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A simple heart outline (not filled, elegant thin lines, slightly tilted or with a small envelope flap suggesting a love letter)
+- Color: White (#ffffff) with a very faint soft pink (#e84393) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"jealousy",emoji:"🔥",name:"Jealousy",desc:"Jealousy signals, possessiveness, when another girl enters the room",
+    color:"var(--accent5)",hex:"#ff6b6b",accentName:"red",
+    icon:"flame icon (simple elegant flame, not cartoonish)",
+    stories:[
+        "When another girl walks in watch HER",
+        "She makes sharp comments about other girls",
+        "She goes quiet when you mention someone",
+        "The jealousy flare decoded",
+        "She says I don't care but her jaw is tight",
+        "She watches your interactions like a hawk",
+        "If she's jealous she's already chosen you",
+        "The difference between jealousy and control",
+        "Poll: Has she shown jealousy? 🔥/❄️",
+        "Question: What jealousy sign confused you?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of red (#ff6b6b) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A flame/fire icon (simple elegant flame shape, one single flame, not cartoonish)
+- Color: White (#ffffff) with a very faint red (#ff6b6b) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+},
+{
+    id:"texting",emoji:"📱",name:"Texting",desc:"Text behavior decoded. Reply times. Double texting. Late night texts.",
+    color:"var(--accent4)",hex:"#fdcb6e",accentName:"gold",
+    icon:"phone or chat bubble icon (simple smartphone outline or speech bubble)",
+    stories:[
+        "The 5-hour reply decoded",
+        "She rewrites every text 10 times",
+        "The late night text means something",
+        "She watches your story but never replies",
+        "What her emoji usage really means",
+        "The double text rule",
+        "She screenshots your messages",
+        "Read receipts and what they mean",
+        "Poll: How long does she take to reply? ⚡🐌💀",
+        "Question: What texting behavior confuses you?"
+    ],
+    prompt:`Generate ONE image. Square 1080x1080. Instagram highlight cover.
+
+BACKGROUND: Deep dark gradient.
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow of gold (#fdcb6e) at 12% opacity behind the center
+
+CENTER ELEMENT: One single minimalist icon.
+- Icon: A smartphone outline (simple rectangle with rounded corners and a small circle at the bottom) OR a chat/speech bubble icon (rounded rectangle with a small triangle pointer)
+- Color: White (#ffffff) with a very faint gold (#fdcb6e) outer glow
+- Style: Clean line art. Not filled. Not 3D. Thin elegant lines.
+- Size: Large. Recognizable at 40px.
+- Position: Dead center
+
+NO TEXT. Only the icon on the dark background.
+Faint geometric dots at 3% opacity optional.
+
+Dark. Minimal. Professional. Clean.
+Output ONLY the image.`
+}
+];
+
+// ═══════════════════════════════════════════
+// MASTER PROMPT
+// ═══════════════════════════════════════════
+
+var masterText=`You are an Instagram highlight cover generator for "The Tsundere Code" by @julianahan.
+
+Generate 10 highlight covers. Each one separately. In order. One at a time.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESIGN RULES (apply to ALL 10 covers)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CANVAS: Square 1080x1080
+
+BACKGROUND: Same for all 10 covers
+- Deep dark gradient
+- Near-black (#0a0a14) in the center
+- Pure black (#000000) at the edges
+- Subtle radial glow behind the icon (color changes per cover)
+- Glow at 12% opacity. Felt more than seen.
+
+ICON: One single minimalist icon centered
+- Clean line art style (not filled, not 3D, not cartoonish)
+- Thin elegant lines
+- White (#ffffff) color with a faint colored outer glow
+- Large enough to be recognizable when cropped to a 40px circle
+- Dead center of the image
+- The icon is the ONLY element on the background
+
+OPTIONAL: Very faint geometric dots or concentric circles at 2-3% opacity
+These should be almost invisible. Subtle texture only.
+
+NO TEXT on any cover. NO letters. NO words. Only the icon.
+Text becomes unreadable at small sizes. Icons stay recognizable.
+
+All 10 covers must look like they belong to the same brand.
+Same background style. Same icon style. Same minimal approach.
+Only the icon shape and glow color change between covers.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+THE 10 COVERS (generate in this order)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. SIGNALS
+   Icon: Signal/wave icon (wifi waves or radio signal, 3-4 concentric arcs)
+   Glow color: Soft pink (#e84393)
+
+2. TESTS
+   Icon: Crossed swords (two swords in X shape) OR chess knight
+   Glow color: Purple (#6c5ce7)
+
+3. WALLS
+   Icon: Shield icon (simple shield outline) OR brick wall grid
+   Glow color: Teal (#00cec9)
+
+4. DECODER
+   Icon: Key icon (classic skeleton key silhouette)
+   Glow color: Gold (#fdcb6e)
+
+5. FREE GUIDE
+   Icon: Open book icon (two pages spread open) OR document with folded corner
+   Glow color: Soft pink (#e84393)
+
+6. RESULTS
+   Icon: Star icon (5-pointed star) OR sparkle/shine (4-pointed star with rays)
+   Glow color: Green (#00b894)
+
+7. FAQ
+   Icon: Question mark (bold clean ? — elegant not cartoonish)
+   Glow color: Purple (#6c5ce7)
+
+8. LOVE LANGUAGE
+   Icon: Heart outline (simple, not filled, slightly tilted, elegant thin lines)
+   Glow color: Soft pink (#e84393)
+
+9. JEALOUSY
+   Icon: Flame/fire icon (single elegant flame, not cartoonish)
+   Glow color: Red (#ff6b6b)
+
+10. TEXTING
+    Icon: Smartphone outline (rounded rectangle with small circle at bottom) OR chat bubble
+    Glow color: Gold (#fdcb6e)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+OUTPUT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Generate all 10 covers one at a time in order (1 through 10).
+Output ONLY the image for each. No text. No explanations.
+After each image wait silently for my confirmation or next command.
+
+START NOW. Generate Cover 1 (Signals).`;
+
+document.getElementById("masterPrompt").textContent=masterText;
+
+// ═══════════════════════════════════════════
+// RENDER INDIVIDUAL PROMPTS
+// ═══════════════════════════════════════════
+
+function renderPrompts(){
+    var html="";
+    highlights.forEach(function(h,idx){
+        html+='<div class="prompt-card" id="card-'+h.id+'">';
+        html+='<div class="pc-top" onclick="toggleCard(\''+h.id+'\')">';
+        html+='<div class="pc-icon" style="background:linear-gradient(135deg,#1a1a2e,#0f0f0f);border-color:'+h.color+'">'+h.emoji+'</div>';
+        html+='<div class="pc-info">';
+        html+='<div class="pci-name">'+h.name+'</div>';
+        html+='<div class="pci-desc">'+h.desc+'</div>';
+        html+='<div class="pci-stories">'+h.stories.length+' story ideas</div>';
+        html+='</div>';
+        html+='<div class="pc-actions">';
+        html+='<button class="cbtn" onclick="event.stopPropagation();copyPrompt(\''+h.id+'\')">Copy Prompt</button>';
+        html+='</div>';
+        html+='<span class="pc-arrow">▾</span>';
+        html+='</div>';
+        html+='<div class="pc-body">';
+        html+='<div class="pb-prompt">'+h.prompt+'</div>';
+        html+='<div class="pb-stories">';
+        html+='<div class="pbs-title">Stories to Save in This Highlight</div>';
+        h.stories.forEach(function(s){
+            html+='<div class="pbs-item">• '+s+'</div>';
+        });
+        html+='</div>';
+        html+='<div class="pb-foot">';
+        html+='<button class="cbtn" onclick="copyPrompt(\''+h.id+'\')">Copy Prompt</button>';
+        html+='<button class="cbtn green" onclick="copyStories(\''+h.id+'\')">Copy Story Ideas</button>';
+        html+='</div>';
+        html+='</div>';
+        html+='</div>';
+    });
+    document.getElementById("promptsArea").innerHTML=html;
+}
+
+function toggleCard(id){
+    document.getElementById("card-"+id).classList.toggle("open");
+}
+
+function showToast(){
+    var t=document.getElementById("toast");
+    t.classList.add("show");
+    setTimeout(function(){t.classList.remove("show")},1500);
+}
+
+function copyText(text){
+    navigator.clipboard.writeText(text).then(function(){showToast()}).catch(function(){
+        var ta=document.createElement("textarea");ta.value=text;
+        document.body.appendChild(ta);ta.select();document.execCommand("copy");
+        document.body.removeChild(ta);showToast();
+    });
+}
+
+function copyPrompt(id){
+    if(id==="master"){copyText(masterText);return}
+    highlights.forEach(function(h){
+        if(h.id===id)copyText(h.prompt);
+    });
+}
+
+function copyStories(id){
+    highlights.forEach(function(h){
+        if(h.id===id){
+            var text=h.name.toUpperCase()+" — STORIES TO SAVE\n\n";
+            h.stories.forEach(function(s){text+="• "+s+"\n"});
+            copyText(text);
+        }
+    });
+}
+
+function copyAllIndividual(){
+    var text="HIGHLIGHT COVER PROMPTS — THE TSUNDERE CODE\n\n";
+    highlights.forEach(function(h){
+        text+="═══════════════════════════════════════════\n";
+        text+=h.emoji+" "+h.name.toUpperCase()+"\n";
+        text+="═══════════════════════════════════════════\n\n";
+        text+=h.prompt+"\n\n";
+        text+="STORIES:\n";
+        h.stories.forEach(function(s){text+="• "+s+"\n"});
+        text+="\n\n";
+    });
+    copyText(text);
+}
+
+renderPrompts();
+</script>
+</body>
+</html>
